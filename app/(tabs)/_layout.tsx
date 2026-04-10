@@ -1,33 +1,66 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Tabs } from "expo-router";
+import { Tent, Sword, Zap, User } from "lucide-react-native";
+import { Platform } from "react-native";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: "#a855f7",
+        tabBarInactiveTintColor: "#64748b",
+        tabBarStyle: {
+          backgroundColor: "#111827", // Slightly lighter for contrast
+          borderWidth: 1,
+          borderColor: "#1e293b",
+          position: "absolute",
+          bottom: Platform.OS === "ios" ? 32 : 24,
+          left: 20,
+          right: 20,
+          borderRadius: 32,
+          height: 72,
+          paddingBottom: 12,
+          paddingTop: 12,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 10 },
+          shadowOpacity: 0.3,
+          shadowRadius: 20,
+          elevation: 10,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "900",
+          marginTop: 4,
+          letterSpacing: 1,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: "CAMP",
+          tabBarIcon: ({ color, size }) => <Tent color={color} size={size} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="quests"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: "QUESTS",
+          tabBarIcon: ({ color, size }) => <Sword color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="stats"
+        options={{
+          title: "STATS",
+          tabBarIcon: ({ color, size }) => <Zap color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "PROFILE",
+          tabBarIcon: ({ color, size }) => <User color={color} size={size} strokeWidth={2} />,
         }}
       />
     </Tabs>

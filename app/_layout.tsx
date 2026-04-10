@@ -1,24 +1,49 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { useSyncUser } from "@/hooks/useSyncUser";
+import { tokenCache } from "@/utils/cache";
+import { configureRevenueCat, syncRevenueCatUser } from "@/utils/revenuecat";
+import { ClerkLoaded, ClerkProvider, useUser } from "@clerk/expo";
+import { Stack } from "expo-router";
+import { useEffect } from "react";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+if (!publishableKey) {
+  throw new Error(
+    "Missing Publishable Key. Please set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in your .env"
+  );
+}
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+/**
+ * Initial component to handle user synchronization upon app load.
+ */
+function InitialLayout() {
+  useSyncUser();
+  const { user, isLoaded, isSignedIn } = useUser();
+
+  useEffect(() => {
+    void configureRevenueCat();
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || !user?.id) return;
+    void syncRevenueCatUser(user.id);
+  }, [isLoaded, isSignedIn, user?.id]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+      }}
+    />
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ClerkProvider tokenCache={tokenCache} publishableKey={publishableKey}>
+      <ClerkLoaded>
+        <InitialLayout />
+      </ClerkLoaded>
+    </ClerkProvider>
   );
 }
